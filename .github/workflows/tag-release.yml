@@ -79,8 +79,8 @@ jobs:
             "ELSO $RELEASE_TAG: validated emergency logistics optimizer"
 
           awk -v section="## [${PROJECT_VERSION}]" '
-            $0 == section { capture = 1 }
-            capture && /^## \[/ && $0 != section { exit }
+            index($0, section) == 1 { capture = 1 }
+            capture && /^## \[/ && index($0, section) != 1 { exit }
             capture { print }
           ' CHANGELOG.md > release-notes.md
           if [[ ! -s release-notes.md ]]; then
