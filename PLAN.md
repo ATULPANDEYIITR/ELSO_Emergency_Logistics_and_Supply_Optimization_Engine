@@ -14,7 +14,8 @@
 - [x] Add CI for supported compiler platforms.
 - [x] Document setup, inputs, outputs, model limits, security, and troubleshooting.
 - [x] Bound CSV file size and test malformed inputs, cost choices, and output reconciliation.
-- [ ] Create and verify the `backup-before-agent` and `v1.0.1` tags plus the GitHub release (guarded post-CI workflow added; first execution pending).
+- [x] Create and verify the `backup-before-agent` tag at the original starter commit.
+- [x] Create and verify the `v1.0.1` release tag at the CI-validated release commit and publish the GitHub release.
 - [x] Verify a clean checkout, configure, build, and test using GitHub Actions on Ubuntu and Windows.
 - [x] Confirm a hosted deployment is not applicable to this offline CLI application; no hosting service or configuration is required.
 
@@ -24,7 +25,7 @@
 2. **Core engine:** implement input parsing, validation, geographic cost calculation, min-cost flow allocation, and report generation.
 3. **Usability:** add CLI options, environment defaults, sample datasets, and a Python preflight check.
 4. **Quality:** add unit tests, bounds checks, error handling, and cross-platform CI.
-5. **Release readiness:** complete documentation, changelog, ignore rules, and fresh-clone verification where network access permits.
+5. **Release readiness:** complete documentation, changelog, ignore rules, clean-runner checkout verification, and a tagged GitHub release.
 
 ## Design decisions
 
