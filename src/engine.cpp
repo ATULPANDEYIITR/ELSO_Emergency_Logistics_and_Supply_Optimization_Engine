@@ -11,6 +11,7 @@
 #include <queue>
 #include <sstream>
 #include <stdexcept>
+#include <system_error>
 #include <string>
 #include <unordered_set>
 #include <utility>
@@ -455,6 +456,48 @@ void write_result(const PlanningResult& result, const Config& config,
     summary.close();
     if (!summary) {
         throw std::runtime_error("failed while writing output file: " + summary_path.string());
+    }
+}
+
+void validate_output_paths(const std::vector<std::filesystem::path>& input_files,
+                           const std::filesystem::path& output_directory) {
+    const std::vector<std::string> report_names{
+        "allocations.csv", "demand_fulfillment.csv", "summary.json"
+    };
+
+    for (const auto& input_file : input_files) {
+        std::error_code input_error;
+        const auto normalized_input = std::filesystem::weakly_canonical(input_file, input_error);
+        if (input_error) {
+            throw std::invalid_argument("cannot resolve input path: " + input_file.string());
+        }
+
+        for (const auto& report_name : report_names) {
+            const auto report_path = output_directory / report_name;
+
+            std::error_code exists_error;
+            const bool report_exists = std::filesystem::exists(report_path, exists_error);
+            if (!exists_error && report_exists) {
+                std::error_code equivalent_error;
+                if (std::filesystem::equivalent(input_file, report_path, equivalent_error) &&
+                    !equivalent_error) {
+                    throw std::invalid_argument(
+                        "output report would overwrite an input file: " + input_file.string());
+                }
+            }
+
+            std::error_code report_error;
+            const auto normalized_report =
+                std::filesystem::weakly_canonical(report_path, report_error);
+            if (report_error) {
+                throw std::invalid_argument("cannot resolve output report path: " +
+                                            report_path.string());
+            }
+            if (normalized_input == normalized_report) {
+                throw std::invalid_argument(
+                    "output report would overwrite an input file: " + input_file.string());
+            }
+        }
     }
 }
 

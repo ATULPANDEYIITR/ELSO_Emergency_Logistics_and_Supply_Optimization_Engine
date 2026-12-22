@@ -75,5 +75,7 @@ PlanningResult optimize(const std::vector<Supply>& supplies,
                         const Config& config = {});
 void write_result(const PlanningResult& result, const Config& config,
                   const std::filesystem::path& output_directory);
+void validate_output_paths(const std::vector<std::filesystem::path>& input_files,
+                           const std::filesystem::path& output_directory);
 
 }  // namespace elso

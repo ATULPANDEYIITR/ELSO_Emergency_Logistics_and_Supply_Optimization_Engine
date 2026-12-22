@@ -291,6 +291,48 @@ void test_oversized_csv_is_rejected_before_reading() {
     std::filesystem::remove_all(directory);
 }
 
+void test_output_reports_cannot_overwrite_input_files() {
+    const auto directory = temporary_directory();
+    std::filesystem::create_directories(directory);
+    try {
+        const std::vector<std::string> report_names{
+            "allocations.csv", "demand_fulfillment.csv", "summary.json"
+        };
+        for (const auto& report_name : report_names) {
+            const auto input_path = directory / report_name;
+            {
+                std::ofstream file(input_path, std::ios::binary);
+                file << "original input content";
+            }
+
+            bool rejected = false;
+            try {
+                elso::validate_output_paths({input_path}, directory);
+            } catch (const std::invalid_argument&) {
+                rejected = true;
+            }
+            require(rejected, "an output report must not overwrite an input file");
+
+            std::ifstream file(input_path, std::ios::binary);
+            std::string content;
+            std::getline(file, content);
+            require(content == "original input content",
+                    "the input file must remain unchanged after a path collision");
+        }
+
+        const auto unrelated_input = directory / "supplies.csv";
+        {
+            std::ofstream file(unrelated_input);
+            file << "input";
+        }
+        elso::validate_output_paths({unrelated_input}, directory / "results");
+    } catch (...) {
+        std::filesystem::remove_all(directory);
+        throw;
+    }
+    std::filesystem::remove_all(directory);
+}
+
 }  // namespace
 
 int main() {
@@ -310,6 +352,7 @@ int main() {
         test_aggregate_quantity_limit_is_enforced();
         test_bom_and_crlf_csv_are_accepted_but_unclosed_quotes_are_rejected();
         test_oversized_csv_is_rejected_before_reading();
+        test_output_reports_cannot_overwrite_input_files();
         std::cout << "All ELSO engine tests passed.\n";
         return 0;
     } catch (const std::exception& error) {

@@ -107,8 +107,11 @@ int run(int argc, char** argv) {
         throw std::invalid_argument("output directory cannot be empty");
     }
 
-    const auto supplies = elso::load_supplies(options.at("--supplies"));
-    const auto demands = elso::load_demands(options.at("--demands"));
+    const auto supplies_path = std::filesystem::path(options.at("--supplies"));
+    const auto demands_path = std::filesystem::path(options.at("--demands"));
+    const auto supplies = elso::load_supplies(supplies_path);
+    const auto demands = elso::load_demands(demands_path);
+    elso::validate_output_paths({supplies_path, demands_path}, output_directory);
     const auto result = elso::optimize(supplies, demands, config);
     elso::write_result(result, config, output_directory);
 
