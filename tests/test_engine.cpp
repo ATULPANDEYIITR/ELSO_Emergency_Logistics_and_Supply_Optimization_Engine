@@ -134,7 +134,7 @@ void test_csv_quotes_and_output_files() {
         {
             std::ofstream file(supplies_path);
             file << "supply_id,location,item,quantity,latitude,longitude\n"
-                 << "S1,\"North, Central Depot\",water,3,28.6,77.2\n";
+                 << "S1,\" North, Central Depot \",water,3,28.6,77.2\n";
         }
         {
             std::ofstream file(demands_path);
@@ -143,7 +143,7 @@ void test_csv_quotes_and_output_files() {
         }
         const auto supplies = elso::load_supplies(supplies_path);
         const auto demands = elso::load_demands(demands_path);
-        require(supplies.size() == 1 && supplies[0].location == "North, Central Depot",
+        require(supplies.size() == 1 && supplies[0].location == " North, Central Depot ",
                 "quoted CSV field with a comma should parse");
         require(demands.size() == 1 && demands[0].location == "Shelter \"A\"",
                 "escaped quotes in CSV fields should parse");

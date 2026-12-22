@@ -50,6 +50,7 @@ std::vector<std::vector<std::string>> parse_csv(const std::filesystem::path& pat
     std::string field;
     bool in_quotes = false;
     bool quote_closed = false;
+    bool field_was_quoted = false;
 
     for (std::size_t index = 0; index < content.size(); ++index) {
         const char character = content[index];
@@ -78,17 +79,20 @@ std::vector<std::vector<std::string>> parse_csv(const std::filesystem::path& pat
                 throw std::runtime_error(path.string() + ": quote found inside an unquoted CSV field");
             }
             in_quotes = true;
+            field_was_quoted = true;
         } else if (character == ',') {
-            row.push_back(trim(field));
+            row.push_back(field_was_quoted ? field : trim(field));
             field.clear();
             quote_closed = false;
+            field_was_quoted = false;
         } else if (character == '\n' || character == '\r') {
             if (character == '\r' && index + 1 < content.size() && content[index + 1] == '\n') {
                 ++index;
             }
-            row.push_back(trim(field));
+            row.push_back(field_was_quoted ? field : trim(field));
             field.clear();
             quote_closed = false;
+            field_was_quoted = false;
             if (!(row.size() == 1 && row.front().empty())) {
                 rows.push_back(std::move(row));
             }
@@ -104,7 +108,7 @@ std::vector<std::vector<std::string>> parse_csv(const std::filesystem::path& pat
         throw std::runtime_error(path.string() + ": unterminated quoted CSV field");
     }
     if (!field.empty() || !row.empty() || quote_closed) {
-        row.push_back(trim(field));
+        row.push_back(field_was_quoted ? field : trim(field));
         rows.push_back(std::move(row));
     }
     if (rows.empty()) {
@@ -187,7 +191,7 @@ double parse_coordinate(const std::string& value, const std::filesystem::path& p
 
 void require_text(const std::string& value, const std::filesystem::path& path,
                   std::size_t line, const std::string& column) {
-    if (value.empty()) {
+    if (trim(value).empty()) {
         throw std::runtime_error(path.string() + ": row " + std::to_string(line) +
                                  ": " + column + " cannot be empty");
     }

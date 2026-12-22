@@ -35,7 +35,7 @@ The executable is build/elso on Linux/macOS and build/Release/elso.exe with the 
 
 ## Input files
 
-The engine accepts two UTF-8 CSV files. Each file is limited to 64 MiB and 10,000 data rows. Header names are case-sensitive; extra columns are allowed, but every row must have the same number of fields as the header. Values may be quoted using standard CSV double-quote escaping.
+The engine accepts two UTF-8 CSV files. Each file is limited to 64 MiB and 10,000 data rows. Header names are case-sensitive; extra columns are allowed, but every row must have the same number of fields as the header. Values may be quoted using standard CSV double-quote escaping. Unquoted field padding is trimmed; whitespace inside quoted values is preserved.
 
 ### Supplies
 
