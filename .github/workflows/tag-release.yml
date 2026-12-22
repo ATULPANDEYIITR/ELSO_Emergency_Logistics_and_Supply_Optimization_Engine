@@ -42,6 +42,12 @@ jobs:
         run: |
           set -euo pipefail
 
+          MAIN_SHA="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$MAIN_SHA" != "$RELEASE_SHA" ]]; then
+            echo "Skipping stale successful run $RELEASE_SHA; current main is $MAIN_SHA."
+            exit 0
+          fi
+
           create_tag_if_missing() {
             local tag="$1"
             local target="$2"
