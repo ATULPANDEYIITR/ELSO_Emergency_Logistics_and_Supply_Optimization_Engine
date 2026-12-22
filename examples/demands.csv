@@ -1,0 +1,7 @@
+demand_id,location,item,quantity,priority,latitude,longitude
+D-BAREILLY,Bareilly Relief Camp,water,1800,5,28.3670,79.4304
+D-KANPUR,Kanpur Emergency Shelter,food,1400,4,26.4499,80.3319
+D-GORAKHPUR,Gorakhpur Medical Centre,medicine,1200,5,26.7606,83.3732
+D-SITAPUR,Sitapur Community Shelter,food,1800,3,27.5680,80.6790
+D-DEHRADUN,Dehradun Relief Camp,water,3000,4,30.3165,78.0322
+D-PRAYAGRAJ,Prayagraj Emergency Shelter,medicine,900,5,25.4358,81.8463

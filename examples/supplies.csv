@@ -1,0 +1,6 @@
+supply_id,location,item,quantity,latitude,longitude
+S-DELHI,Delhi Central Warehouse,water,6000,28.6139,77.2090
+S-DELHI-FOOD,Delhi Central Warehouse,food,3500,28.6139,77.2090
+S-LUCKNOW,Lucknow Regional Depot,medicine,1800,26.8467,80.9462
+S-KANPUR,Kanpur Relief Depot,water,2200,26.4499,80.3319
+S-PATNA,Patna Regional Depot,food,2500,25.5941,85.1376
