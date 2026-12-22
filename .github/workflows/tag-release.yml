@@ -24,7 +24,7 @@ jobs:
       - name: Check out the tested commit
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
           persist-credentials: true
 
@@ -35,9 +35,9 @@ jobs:
 
       - name: Create immutable tags and publish release
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ORIGINAL_SHA: c5be49d6fb43a93c35489aea6cb5c6010d7f31db
-          RELEASE_SHA: \${{ github.event.workflow_run.head_sha }}
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
           RELEASE_TAG: v1.0.1
         run: |
           set -euo pipefail
@@ -47,13 +47,13 @@ jobs:
             local target="$2"
             local message="$3"
 
-            if git ls-remote --exit-code --refs origin "refs/tags/\${tag}" >/dev/null 2>&1; then
-              echo "Tag \${tag} already exists; leaving it unchanged."
+            if git ls-remote --exit-code --refs origin "refs/tags/$tag" >/dev/null 2>&1; then
+              echo "Tag $tag already exists; leaving it unchanged."
               return 0
             fi
 
             git tag --annotate "$tag" "$target" --message "$message"
-            git push origin "refs/tags/\${tag}"
+            git push origin "refs/tags/$tag"
           }
 
           create_tag_if_missing \
@@ -64,7 +64,7 @@ jobs:
           create_tag_if_missing \
             "$RELEASE_TAG" \
             "$RELEASE_SHA" \
-            "ELSO \${RELEASE_TAG}: validated emergency logistics optimizer"
+            "ELSO $RELEASE_TAG: validated emergency logistics optimizer"
 
           awk '
             /^## \[1.0.1\]/ { capture = 1 }
@@ -73,10 +73,10 @@ jobs:
           ' CHANGELOG.md > release-notes.md
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "GitHub release \${RELEASE_TAG} already exists; leaving it unchanged."
+            echo "GitHub release $RELEASE_TAG already exists; leaving it unchanged."
           else
             gh release create "$RELEASE_TAG" \
               --verify-tag \
-              --title "ELSO \${RELEASE_TAG}" \
+              --title "ELSO $RELEASE_TAG" \
               --notes-file release-notes.md
           fi
