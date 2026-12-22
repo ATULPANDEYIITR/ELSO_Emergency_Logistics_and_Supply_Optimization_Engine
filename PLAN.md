@@ -1,0 +1,35 @@
+# ELSO implementation plan
+
+## Definition of done
+
+- [x] Preserve the starting repository state before editing.
+- [x] Define the emergency logistics optimization scope from the repository name.
+- [x] Implement validated supply and demand CSV ingestion.
+- [x] Implement item-compatible, priority-aware allocation with explicit unmet demand.
+- [x] Calculate geographic distance and modeled transport costs.
+- [x] Generate allocations, fulfillment, and JSON summary reports.
+- [x] Provide command-line and environment-based configuration.
+- [x] Provide a Python preflight validator.
+- [x] Add C++ and Python automated tests.
+- [x] Add CI for supported compiler platforms.
+- [x] Document setup, inputs, outputs, model limits, security, and troubleshooting.
+- [ ] Create and push the requested backup-before-agent Git tag (not exposed by the connected GitHub write operations; backup branch created instead).
+- [ ] Verify by a fresh network clone (blocked by DNS/network access in the local execution runtime).
+- [ ] Create a hosted deployment (not applicable to this offline CLI application; no hosting configuration or service exists).
+
+## Milestones
+
+1. **Baseline and preservation:** read the repository, record baseline behavior, and preserve the original commit.
+2. **Core engine:** implement input parsing, validation, geographic cost calculation, min-cost flow allocation, and report generation.
+3. **Usability:** add CLI options, environment defaults, sample datasets, and a Python preflight check.
+4. **Quality:** add unit tests, bounds checks, error handling, and cross-platform CI.
+5. **Release readiness:** complete documentation, changelog, ignore rules, and fresh-clone verification where network access permits.
+
+## Design decisions
+
+- Keep the application as an offline CLI. No web service, database, cloud account, or paid dependency is justified by the existing repository.
+- Use C++17 and the standard library only for the optimization engine.
+- Model each demand as deliverable either from compatible inventory or an explicit shortage option. This makes partial availability visible and allows priority to influence scarce-stock allocation.
+- Use great-circle distance as a transparent fallback cost proxy. It is not a road-route estimate.
+- Treat shortage penalties as optimization weights, not measured economic damages.
+- Keep Python limited to data preflight validation rather than maintaining a second, divergent optimizer.
