@@ -36,10 +36,15 @@
 - `bc724404d921a77144d7c28dbbcbc8e2f71b6a86` — `ci: automate validated backup and release tags`.
 - `80869c64e30f28f724d1e560083ca07f3659cdf8` — `fix: correct expressions in release tagging workflow`.
 - `b845834b7678ec8da51276b7a8f12e5cce146935` — `fix: skip stale CI runs when tagging releases`.
+- `b5987c3e6e9752c9d5ced2e51efd240e5e46e758` — `fix: protect input files and verify report decimals exactly`.
+- `b66dbf3219c65fd50891dc612148b19a2703a48d` — `release: prepare ELSO 1.0.2 audit fixes`.
+- `72d558df9388cba769423fc0ac639c3cd9beb287` — `fix: match dated changelog headings in release notes`.
 
 ### Tags and release
 - Annotated tag `backup-before-agent` points to original starter commit `c5be49d6fb43a93c35489aea6cb5c6010d7f31db`.
 - Annotated tag `v1.0.1` points to tested release commit `b845834b7678ec8da51276b7a8f12e5cce146935`.
+- Annotated tag `v1.0.2` points to tested application commit `b66dbf3219c65fd50891dc612148b19a2703a48d`.
+- Published GitHub release: [ELSO v1.0.2](https://github.com/ATULPANDEYIITR/ELSO_Emergency_Logistics_and_Supply_Optimization_Engine/releases/tag/v1.0.2).
 - Published GitHub release: [ELSO v1.0.1](https://github.com/ATULPANDEYIITR/ELSO_Emergency_Logistics_and_Supply_Optimization_Engine/releases/tag/v1.0.1).
 - The existing `backup-before-agent` branch remains at the original starter commit as a separate recovery reference.
 
@@ -49,12 +54,16 @@
 - Branch protection could not be read because the connected integration returned HTTP 403. The repository rulesets endpoint returned an empty list. Direct updates succeeded as non-force, fast-forward updates with expected-head checks.
 - A local shell clone could not be performed because the execution runtime could not resolve `github.com`. GitHub Actions performed clean repository checkouts and independently configured, built, and tested the pushed source on Ubuntu and Windows.
 
-### Post-release audit
-- Found and fixed a precision issue in the Python summary checker: JSON decimal values are now loaded and reconciled using `Decimal` without a binary-float conversion. Added fractional INR regression tests.
-- Added a C++ output-path guard that rejects any report path resolving to either input CSV. Added regression tests for all three report filenames and verified that source contents remain unchanged.
-- Made the tagging workflow derive its release tag from the CMake project version and extract the matching changelog section, removing the hard-coded v1.0.1 release reference.
-- Version 1.0.2 changes are pending cross-platform CI and automated release verification. The published v1.0.1 tag remains unchanged.
+### Post-release audit and v1.0.2 release
+- Fixed the Python summary checker to parse JSON decimal values directly as `Decimal`, avoiding binary floating-point conversion during INR cost reconciliation.
+- Added fractional-cost tests that confirm valid decimal components reconcile and inconsistent values are rejected.
+- Added a C++ output-path guard so `allocations.csv`, `demand_fulfillment.csv`, and `summary.json` cannot overwrite either source CSV. Regression tests cover all three report names and verify the original input content remains intact.
+- Changed the release workflow to derive its tag from the CMake project version and select the matching changelog section. Fixed the extractor to accept dated headings such as `## [1.0.2] - 2026-12-22`.
+- Build-and-test run [51088980419](https://github.com/ATULPANDEYIITR/ELSO_Emergency_Logistics_and_Supply_Optimization_Engine/actions/runs/51088980419) passed on Ubuntu and Windows. Both platforms passed all 8 CTest entries, including exact summary-decimal tests and report/input collision tests.
+- Final workflow-fix CI run [51089316685](https://github.com/ATULPANDEYIITR/ELSO_Emergency_Logistics_and_Supply_Optimization_Engine/actions/runs/51089316685) also passed on Ubuntu and Windows.
+- Release workflow run [51089568032](https://github.com/ATULPANDEYIITR/ELSO_Emergency_Logistics_and_Supply_Optimization_Engine/actions/runs/51089568032) completed successfully and published [ELSO v1.0.2](https://github.com/ATULPANDEYIITR/ELSO_Emergency_Logistics_and_Supply_Optimization_Engine/releases/tag/v1.0.2).
+- Annotated tag `v1.0.2` was verified to point to tested application commit `b66dbf3219c65fd50891dc612148b19a2703a48d`. The v1.0.1 tag and original backup tag remain unchanged.
 
 ### Remaining work
-- Verify version 1.0.2 CI, the automated release job, and the resulting tag target.
-- No hosted deployment is applicable to the offline CLI application.
+- No application, test, release, or hosting tasks remain for the current offline CLI scope.
+- Local shell cloning remains unavailable in this execution environment; GitHub Actions completed clean checkouts and builds on both supported CI operating systems.
