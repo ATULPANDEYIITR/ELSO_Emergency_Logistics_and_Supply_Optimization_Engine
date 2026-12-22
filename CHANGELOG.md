@@ -2,11 +2,13 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [1.0.1] - 2026-12-22
 
 ### Improved
 - Reject CSV input files larger than 64 MiB before loading them into memory.
-- Expand regression coverage for BOM/CRLF files, malformed quotes, aggregate quantity limits, shortage economics, empty demand, CLI argument errors, and report-cost reconciliation.
+- Preserve whitespace inside quoted CSV fields while trimming unquoted field padding.
+- Expand regression coverage for BOM/CRLF files, malformed quotes, aggregate quantity limits, shortage economics, empty demand, CLI argument errors, quoted whitespace, and report-cost reconciliation.
+- Add guarded post-CI tagging and GitHub release automation.
 
 ## [1.0.0] - 2026-12-22
 

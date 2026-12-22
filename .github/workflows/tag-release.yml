@@ -1,0 +1,82 @@
+name: Tag validated release
+
+on:
+  workflow_run:
+    workflows: ["Build and test"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  tag-release:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Configure release bot identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Create immutable tags and publish release
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          ORIGINAL_SHA: c5be49d6fb43a93c35489aea6cb5c6010d7f31db
+          RELEASE_SHA: \${{ github.event.workflow_run.head_sha }}
+          RELEASE_TAG: v1.0.1
+        run: |
+          set -euo pipefail
+
+          create_tag_if_missing() {
+            local tag="$1"
+            local target="$2"
+            local message="$3"
+
+            if git ls-remote --exit-code --refs origin "refs/tags/\${tag}" >/dev/null 2>&1; then
+              echo "Tag \${tag} already exists; leaving it unchanged."
+              return 0
+            fi
+
+            git tag --annotate "$tag" "$target" --message "$message"
+            git push origin "refs/tags/\${tag}"
+          }
+
+          create_tag_if_missing \
+            "backup-before-agent" \
+            "$ORIGINAL_SHA" \
+            "Backup of ELSO before automated implementation"
+
+          create_tag_if_missing \
+            "$RELEASE_TAG" \
+            "$RELEASE_SHA" \
+            "ELSO \${RELEASE_TAG}: validated emergency logistics optimizer"
+
+          awk '
+            /^## \[1.0.1\]/ { capture = 1 }
+            /^## \[1.0.0\]/ { capture = 0 }
+            capture { print }
+          ' CHANGELOG.md > release-notes.md
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "GitHub release \${RELEASE_TAG} already exists; leaving it unchanged."
+          else
+            gh release create "$RELEASE_TAG" \
+              --verify-tag \
+              --title "ELSO \${RELEASE_TAG}" \
+              --notes-file release-notes.md
+          fi

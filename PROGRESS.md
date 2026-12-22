@@ -11,7 +11,8 @@
 - Added CSV input parsing and validation, Haversine distance calculations, priority-weighted shortage costs, explicit unmet-demand accounting, CLI configuration, and CSV/JSON reports.
 - Added a Python preflight validator and sample supply/demand datasets.
 - Added C++/Python unit tests and CTest integration checks.
-- Added a 64 MiB input-file limit in C++ and Python, with regression tests for malformed CSV, BOM/CRLF inputs, aggregate quantity bounds, uneconomical long-haul shipments, and cost reconciliation.
+- Added a 64 MiB input-file limit in C++ and Python, with regression tests for malformed CSV, BOM/CRLF inputs, aggregate quantity bounds, uneconomical long-haul shipments, quoted whitespace preservation, and cost reconciliation.
+- Added a guarded post-CI workflow to create immutable backup/release tags and publish a GitHub release only after a successful main-branch push build.
 - Added Ubuntu/Windows GitHub Actions CI.
 - Added setup, operation, configuration, model limitations, architecture, troubleshooting, and security documentation.
 - Added `PLAN.md`, `CHANGELOG.md`, `.env.example`, and updated `.gitignore`.
@@ -21,8 +22,9 @@
 - Previous Release CMake build completed with GCC 14.2 and warning flags enabled without compiler warnings.
 - Previous CTest suite: 6/6 passed.
 - Previous AddressSanitizer and UndefinedBehaviorSanitizer suite: 6/6 passed.
-- Previous GitHub Actions run [51082961378](https://github.com/ATULPANDEYIITR/ELSO_Emergency_Logistics_and_Supply_Optimization_Engine/actions/runs/51082961378) completed successfully on 2026-12-22 on Ubuntu and Windows.
-- The new 64 MiB limits and regression tests are pending GitHub Actions verification.
+- GitHub Actions run [51082961378](https://github.com/ATULPANDEYIITR/ELSO_Emergency_Logistics_and_Supply_Optimization_Engine/actions/runs/51082961378) passed on Ubuntu and Windows.
+- GitHub Actions run [51085209469](https://github.com/ATULPANDEYIITR/ELSO_Emergency_Logistics_and_Supply_Optimization_Engine/actions/runs/51085209469) passed on Ubuntu and Windows with the 64 MiB file-size guard and expanded regression tests.
+- GitHub Actions run [51085608543](https://github.com/ATULPANDEYIITR/ELSO_Emergency_Logistics_and_Supply_Optimization_Engine/actions/runs/51085608543) passed on Ubuntu and Windows with quoted CSV whitespace preservation.
 
 ### Published commits
 - `d0fd9d03970a199ffc34eaae3a0d259ddde7e1e6` — `feat: implement emergency logistics optimization engine`.
@@ -32,12 +34,10 @@
 
 ### Decisions and constraints
 - The application remains an offline CLI. A hosted deployment is not applicable to the current repository architecture; no paid service or cloud resource was introduced.
-- The connected GitHub tool exposes no tag or release creation action. The requested backup tag and release tag have not been created. The `backup-before-agent` branch is preserved as the recovery point.
+- The direct GitHub connector does not expose tag or release creation. A guarded GitHub Actions workflow now performs this step after successful CI, restricted to successful push events from this repository's `main` branch. It creates missing tags/releases only and never overwrites existing ones; first execution is pending.
 - Branch protection could not be read because the connected integration returned HTTP 403. The repository rulesets endpoint returned an empty list. Direct updates that succeeded were non-force, fast-forward updates with expected-head checks.
-- A fresh network clone could not be performed because the local execution runtime could not resolve `github.com`. GitHub Actions checked out and tested the pushed repository commit on both operating systems.
+- A local shell clone could not be performed because the execution runtime could not resolve `github.com`. GitHub Actions performed clean repository checkouts and independently configured, built, and tested the pushed source on both operating systems.
 
 ### Remaining work
-- Run the new regression suite through GitHub Actions and repair any failures.
-- Create backup/release tags if a tag-capable GitHub operation is made available.
-- Perform a separate fresh-clone reproduction when the local execution runtime has working GitHub network/DNS access.
+- Verify the post-CI workflow creates the `backup-before-agent` and `v1.0.1` tags and publishes the v1.0.1 GitHub release.
 - No application deployment is pending for the current offline CLI design.

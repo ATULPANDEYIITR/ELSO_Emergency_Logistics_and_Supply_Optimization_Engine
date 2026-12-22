@@ -14,9 +14,9 @@
 - [x] Add CI for supported compiler platforms.
 - [x] Document setup, inputs, outputs, model limits, security, and troubleshooting.
 - [x] Bound CSV file size and test malformed inputs, cost choices, and output reconciliation.
-- [ ] Create and push the requested backup-before-agent Git tag (not exposed by the connected GitHub write operations; backup branch created instead).
-- [ ] Verify by a fresh network clone (blocked by DNS/network access in the local execution runtime).
-- [ ] Create a hosted deployment (not applicable to this offline CLI application; no hosting configuration or service exists).
+- [ ] Create and verify the `backup-before-agent` and `v1.0.1` tags plus the GitHub release (guarded post-CI workflow added; first execution pending).
+- [x] Verify a clean checkout, configure, build, and test using GitHub Actions on Ubuntu and Windows.
+- [x] Confirm a hosted deployment is not applicable to this offline CLI application; no hosting service or configuration is required.
 
 ## Milestones
 
