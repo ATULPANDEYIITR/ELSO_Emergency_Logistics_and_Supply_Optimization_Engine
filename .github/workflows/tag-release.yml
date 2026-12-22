@@ -38,9 +38,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ORIGINAL_SHA: c5be49d6fb43a93c35489aea6cb5c6010d7f31db
           RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
-          RELEASE_TAG: v1.0.1
         run: |
           set -euo pipefail
+
+          PROJECT_VERSION="$(sed -nE 's/^[[:space:]]*VERSION ([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' CMakeLists.txt | head -n1)"
+          if [[ -z "$PROJECT_VERSION" ]]; then
+            echo "Could not determine the project version from CMakeLists.txt."
+            exit 1
+          fi
+          RELEASE_TAG="v${PROJECT_VERSION}"
 
           MAIN_SHA="$(git ls-remote origin refs/heads/main | cut -f1)"
           if [[ "$MAIN_SHA" != "$RELEASE_SHA" ]]; then
@@ -72,11 +78,15 @@ jobs:
             "$RELEASE_SHA" \
             "ELSO $RELEASE_TAG: validated emergency logistics optimizer"
 
-          awk '
-            /^## \[1.0.1\]/ { capture = 1 }
-            /^## \[1.0.0\]/ { capture = 0 }
+          awk -v section="## [${PROJECT_VERSION}]" '
+            $0 == section { capture = 1 }
+            capture && /^## \[/ && $0 != section { exit }
             capture { print }
           ' CHANGELOG.md > release-notes.md
+          if [[ ! -s release-notes.md ]]; then
+            echo "No changelog section found for version ${PROJECT_VERSION}."
+            exit 1
+          fi
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             echo "GitHub release $RELEASE_TAG already exists; leaving it unchanged."

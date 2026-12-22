@@ -49,6 +49,12 @@
 - Branch protection could not be read because the connected integration returned HTTP 403. The repository rulesets endpoint returned an empty list. Direct updates succeeded as non-force, fast-forward updates with expected-head checks.
 - A local shell clone could not be performed because the execution runtime could not resolve `github.com`. GitHub Actions performed clean repository checkouts and independently configured, built, and tested the pushed source on Ubuntu and Windows.
 
+### Post-release audit
+- Found and fixed a precision issue in the Python summary checker: JSON decimal values are now loaded and reconciled using `Decimal` without a binary-float conversion. Added fractional INR regression tests.
+- Added a C++ output-path guard that rejects any report path resolving to either input CSV. Added regression tests for all three report filenames and verified that source contents remain unchanged.
+- Made the tagging workflow derive its release tag from the CMake project version and extract the matching changelog section, removing the hard-coded v1.0.1 release reference.
+- Version 1.0.2 changes are pending cross-platform CI and automated release verification. The published v1.0.1 tag remains unchanged.
+
 ### Remaining work
-- No application feature, release, or deployment work remains for the current offline CLI scope.
-- A separate local-shell clone is unavailable in this execution environment; clean GitHub Actions checkouts verify the README build/test commands on both supported CI operating systems.
+- Verify version 1.0.2 CI, the automated release job, and the resulting tag target.
+- No hosted deployment is applicable to the offline CLI application.

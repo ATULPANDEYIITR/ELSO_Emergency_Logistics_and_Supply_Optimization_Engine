@@ -113,7 +113,7 @@ The selected output directory contains:
 - demand_fulfillment.csv: requested, delivered, and unmet quantities by demand ID, including priority and shortage penalty.
 - summary.json: run status, configuration, totals, fulfillment percentage, objective costs, and number of non-zero allocations.
 
-All monetary values in reports are expressed in INR. Reports are generated only after the optimization succeeds.
+All monetary values in reports are expressed in INR. ELSO refuses to write a report over either input CSV, even when an input uses one of the report filenames. Reports are written only after the optimization succeeds.
 
 ## Python preflight validator
 
@@ -125,7 +125,7 @@ The Python helper checks CSV structure, required columns, identifiers, quantitie
 
 ## Tests and CI
 
-The C++ unit suite covers geographic distance, priority-aware allocation, globally optimal assignment, nearest-location allocation, item matching, unmet demand, CSV quoting, report generation, duplicate IDs, invalid configuration, and input limits. CTest also checks CLI help/version and missing-argument handling, executes the sample scenario, validates its JSON summary and cost reconciliation, and runs Python validator tests when Python is available.
+The C++ unit suite covers geographic distance, priority-aware allocation, globally optimal assignment, nearest-location allocation, item matching, unmet demand, CSV quoting, report generation, duplicate IDs, invalid configuration, input limits, and protection against overwriting input files. CTest also checks CLI help/version and missing-argument handling, executes the sample scenario, validates its JSON summary and exact decimal cost reconciliation, and runs Python validator tests when Python is available.
 
 GitHub Actions builds and tests on Ubuntu and Windows for pushes and pull requests to main.
 

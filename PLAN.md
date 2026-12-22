@@ -16,6 +16,7 @@
 - [x] Bound CSV file size and test malformed inputs, cost choices, and output reconciliation.
 - [x] Create and verify the `backup-before-agent` tag at the original starter commit.
 - [x] Create and verify the `v1.0.1` release tag at the CI-validated release commit and publish the GitHub release.
+- [x] Fix exact decimal checking in summary JSON and prevent report files from overwriting input CSVs.
 - [x] Verify a clean checkout, configure, build, and test using GitHub Actions on Ubuntu and Windows.
 - [x] Confirm a hosted deployment is not applicable to this offline CLI application; no hosting service or configuration is required.
 

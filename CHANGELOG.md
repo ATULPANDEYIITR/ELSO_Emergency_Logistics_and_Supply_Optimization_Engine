@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.2] - 2026-12-22
+
+### Fixed
+- Parse JSON report decimals exactly so fractional INR totals reconcile without binary floating-point errors.
+- Prevent output reports from overwriting either source CSV, including when source files use report filenames.
+- Derive future release tags and notes from the CMake project version and matching changelog section.
+
+### Tests
+- Add fractional currency reconciliation and output-path collision regression tests.
+
 ## [1.0.1] - 2026-12-22
 
 ### Improved
