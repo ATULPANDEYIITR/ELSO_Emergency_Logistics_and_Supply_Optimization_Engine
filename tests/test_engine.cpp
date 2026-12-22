@@ -113,6 +113,8 @@ void test_item_matching_is_case_insensitive_and_shortage_is_explicit() {
             "case-insensitive matching should permit water allocation");
     require(result.fulfillment[1].unmet == 2,
             "a product with no matching inventory should remain unmet");
+    require(result.total_cost == result.transport_cost + result.shortage_penalty_cost,
+            "transport and shortage costs should reconcile to the total objective");
 }
 
 void test_empty_inventory_is_valid_and_all_demand_is_reported_unmet() {
@@ -183,6 +185,112 @@ void test_invalid_configuration_is_rejected() {
     require(rejected, "negative transport cost should be rejected");
 }
 
+void test_priority_penalty_can_make_a_remote_shipment_not_economical() {
+    const std::vector<elso::Supply> supplies{{"S1", "Remote Depot", "medicine", 1, 0.0, 0.0}};
+    const std::vector<elso::Demand> demands{{"D1", "Remote Clinic", "medicine", 1, 5, 0.5, 0.0}};
+    const auto result = elso::optimize(supplies, demands, elso::Config{1000.0, 10.0});
+    require(result.allocations.empty(),
+            "a shipment priced above the priority-weighted shortage penalty should not be made");
+    require(result.total_delivered == 0 && result.total_unmet == 1,
+            "the uneconomical shipment should be reported as unmet demand");
+    require(result.shortage_penalty_cost == 5000,
+            "priority five should multiply the INR 10 base penalty to INR 50");
+    require(result.total_cost == result.transport_cost + result.shortage_penalty_cost,
+            "the objective total should reconcile to its components");
+}
+
+void test_empty_demand_is_rejected() {
+    const std::vector<elso::Supply> supplies;
+    const std::vector<elso::Demand> demands;
+    bool rejected = false;
+    try {
+        (void)elso::optimize(supplies, demands);
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    require(rejected, "empty demand input should be rejected");
+}
+
+void test_aggregate_quantity_limit_is_enforced() {
+    const std::vector<elso::Supply> supplies{
+        {"S1", "Depot A", "food", 600'000'000, 0.0, 0.0},
+        {"S2", "Depot B", "food", 500'000'000, 0.0, 0.0}
+    };
+    const std::vector<elso::Demand> demands{{"D1", "Site", "food", 1, 3, 0.0, 0.0}};
+    bool rejected = false;
+    try {
+        (void)elso::optimize(supplies, demands);
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    require(rejected, "aggregate stock above the documented limit should be rejected");
+}
+
+void test_bom_and_crlf_csv_are_accepted_but_unclosed_quotes_are_rejected() {
+    const auto directory = temporary_directory();
+    std::filesystem::create_directories(directory);
+    try {
+        const auto supplies_path = directory / "supplies.csv";
+        const auto demands_path = directory / "demands.csv";
+        {
+            std::ofstream file(supplies_path, std::ios::binary);
+            file << "\xEF\xBB\xBF"
+                 << "supply_id,location,item,quantity,latitude,longitude\r\n"
+                 << "S1,Depot,water,4,28.6,77.2\r\n";
+        }
+        {
+            std::ofstream file(demands_path, std::ios::binary);
+            file << "demand_id,location,item,quantity,priority,latitude,longitude\r\n"
+                 << "D1,Shelter,water,3,5,28.7,77.3\r\n";
+        }
+        const auto supplies = elso::load_supplies(supplies_path);
+        const auto demands = elso::load_demands(demands_path);
+        require(supplies.size() == 1 && demands.size() == 1,
+                "UTF-8 BOM and Windows CRLF files should parse");
+
+        {
+            std::ofstream file(supplies_path, std::ios::binary | std::ios::trunc);
+            file << "supply_id,location,item,quantity,latitude,longitude\n"
+                 << R"(S1,"Depot,water,4,28.6,77.2)" << '\n';
+        }
+        bool rejected = false;
+        try {
+            (void)elso::load_supplies(supplies_path);
+        } catch (const std::runtime_error&) {
+            rejected = true;
+        }
+        require(rejected, "unterminated quoted fields should be rejected");
+    } catch (...) {
+        std::filesystem::remove_all(directory);
+        throw;
+    }
+    std::filesystem::remove_all(directory);
+}
+
+void test_oversized_csv_is_rejected_before_reading() {
+    const auto directory = temporary_directory();
+    std::filesystem::create_directories(directory);
+    const auto path = directory / "oversized.csv";
+    try {
+        {
+            std::ofstream file(path, std::ios::binary);
+            require(static_cast<bool>(file), "temporary oversized CSV should be created");
+        }
+        std::filesystem::resize_file(path, 64ULL * 1024ULL * 1024ULL + 1ULL);
+        bool rejected = false;
+        try {
+            (void)elso::load_supplies(path);
+        } catch (const std::runtime_error&) {
+            rejected = true;
+        }
+        require(rejected, "CSV files larger than 64 MiB should be rejected");
+    } catch (...) {
+        std::filesystem::remove_all(directory);
+        throw;
+    }
+    std::filesystem::remove_all(directory);
+}
+
 }  // namespace
 
 int main() {
@@ -197,6 +305,11 @@ int main() {
         test_csv_quotes_and_output_files();
         test_invalid_coordinates_are_rejected();
         test_invalid_configuration_is_rejected();
+        test_priority_penalty_can_make_a_remote_shipment_not_economical();
+        test_empty_demand_is_rejected();
+        test_aggregate_quantity_limit_is_enforced();
+        test_bom_and_crlf_csv_are_accepted_but_unclosed_quotes_are_rejected();
+        test_oversized_csv_is_rejected_before_reading();
         std::cout << "All ELSO engine tests passed.\n";
         return 0;
     } catch (const std::exception& error) {

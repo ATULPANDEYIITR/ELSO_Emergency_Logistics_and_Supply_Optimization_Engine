@@ -41,6 +41,8 @@ if(BUILD_TESTING)
     add_test(NAME engine_unit_tests COMMAND elso_engine_tests)
     add_test(NAME cli_help COMMAND elso --help)
     add_test(NAME cli_version COMMAND elso --version)
+    add_test(NAME cli_missing_required_arguments COMMAND elso)
+    set_tests_properties(cli_missing_required_arguments PROPERTIES WILL_FAIL TRUE)
     add_test(NAME cli_sample_run
         COMMAND elso
             --supplies "${CMAKE_CURRENT_SOURCE_DIR}/examples/supplies.csv"

@@ -7,6 +7,7 @@
 #include <limits>
 #include <sstream>
 #include <stdexcept>
+#include <system_error>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -15,6 +16,7 @@ namespace {
 
 constexpr Quantity kMaximumQuantity = 1'000'000'000;
 constexpr std::size_t kMaximumRows = 10'000;
+constexpr std::uintmax_t kMaximumFileBytes = 64U * 1024U * 1024U;
 
 std::string trim(std::string value) {
     const auto first = std::find_if_not(value.begin(), value.end(), [](unsigned char c) {
@@ -33,6 +35,12 @@ std::vector<std::vector<std::string>> parse_csv(const std::filesystem::path& pat
     std::ifstream input(path, std::ios::binary);
     if (!input) {
         throw std::runtime_error("cannot open CSV file: " + path.string());
+    }
+
+    std::error_code size_error;
+    const std::uintmax_t file_bytes = std::filesystem::file_size(path, size_error);
+    if (!size_error && file_bytes > kMaximumFileBytes) {
+        throw std::runtime_error(path.string() + ": exceeds the maximum CSV file size of 64 MiB");
     }
 
     const std::string content((std::istreambuf_iterator<char>(input)),

@@ -35,7 +35,7 @@ The executable is build/elso on Linux/macOS and build/Release/elso.exe with the 
 
 ## Input files
 
-The engine accepts two UTF-8 CSV files. Header names are case-sensitive; extra columns are allowed, but every row must have the same number of fields as the header. Values may be quoted using standard CSV double-quote escaping.
+The engine accepts two UTF-8 CSV files. Each file is limited to 64 MiB and 10,000 data rows. Header names are case-sensitive; extra columns are allowed, but every row must have the same number of fields as the header. Values may be quoted using standard CSV double-quote escaping.
 
 ### Supplies
 
@@ -125,7 +125,7 @@ The Python helper checks CSV structure, required columns, identifiers, quantitie
 
 ## Tests and CI
 
-The C++ unit suite covers geographic distance, priority-aware allocation, globally optimal assignment, nearest-location allocation, item matching, unmet demand, CSV quoting, report generation, duplicate IDs, and invalid configuration. CTest also checks CLI help/version, executes the sample scenario, validates its JSON summary, and runs Python validator tests when Python is available.
+The C++ unit suite covers geographic distance, priority-aware allocation, globally optimal assignment, nearest-location allocation, item matching, unmet demand, CSV quoting, report generation, duplicate IDs, invalid configuration, and input limits. CTest also checks CLI help/version and missing-argument handling, executes the sample scenario, validates its JSON summary and cost reconciliation, and runs Python validator tests when Python is available.
 
 GitHub Actions builds and tests on Ubuntu and Windows for pushes and pull requests to main.
 

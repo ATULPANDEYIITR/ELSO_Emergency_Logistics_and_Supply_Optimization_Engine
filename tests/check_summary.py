@@ -2,6 +2,7 @@
 
 import json
 import sys
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 
@@ -28,7 +29,20 @@ def main() -> int:
         raise SystemExit("fulfillment rate must be between zero and one hundred")
     if summary["currency"] != "INR":
         raise SystemExit("summary currency must be INR")
-    print("Summary JSON is valid and its quantity totals reconcile.")
+    try:
+        transport = Decimal(summary["transport_cost"])
+        shortage = Decimal(summary["shortage_penalty_cost"])
+        total = Decimal(summary["total_cost"])
+    except (InvalidOperation, TypeError) as error:
+        raise SystemExit("summary costs must be decimal strings") from error
+    if transport < 0 or shortage < 0 or total < 0:
+        raise SystemExit("summary costs cannot be negative")
+    if transport + shortage != total:
+        raise SystemExit("transport and shortage costs must reconcile to total cost")
+    expected_status = "fully_fulfilled" if summary["total_unmet"] == 0 else "partially_fulfilled"
+    if summary["status"] != expected_status:
+        raise SystemExit("summary status does not match the unmet quantity")
+    print("Summary JSON is valid and its quantities and costs reconcile.")
     return 0
 
 

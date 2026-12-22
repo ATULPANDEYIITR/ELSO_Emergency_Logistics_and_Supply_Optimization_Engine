@@ -20,6 +20,7 @@ DEMAND_COLUMNS = {
     "demand_id", "location", "item", "quantity", "priority", "latitude", "longitude"
 }
 MAX_QUANTITY = 1_000_000_000
+MAX_FILE_BYTES = 64 * 1024 * 1024
 
 
 def _validate_rows(path: Path, kind: str) -> tuple[list[str], int]:
@@ -32,6 +33,8 @@ def _validate_rows(path: Path, kind: str) -> tuple[list[str], int]:
     quantity_limit_reported = False
 
     try:
+        if path.stat().st_size > MAX_FILE_BYTES:
+            return [f"{path}: exceeds the maximum CSV file size of 64 MiB"], 0
         with path.open("r", encoding="utf-8-sig", newline="") as handle:
             reader = csv.DictReader(handle, strict=True)
             headers = reader.fieldnames or []

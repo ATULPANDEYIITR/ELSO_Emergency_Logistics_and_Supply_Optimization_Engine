@@ -64,6 +64,12 @@ class InputValidationTests(unittest.TestCase):
         errors, _ = validate_inputs(self.supplies, self.demands)
         self.assertTrue(any("missing required columns: priority" in error for error in errors))
 
+    def test_oversized_csv_is_rejected_before_reading(self):
+        with self.supplies.open("wb") as handle:
+            handle.truncate(64 * 1024 * 1024 + 1)
+        errors, _ = validate_inputs(self.supplies, self.demands)
+        self.assertTrue(any("maximum CSV file size of 64 MiB" in error for error in errors))
+
     def test_empty_demands_are_rejected(self):
         self.demands.write_text(
             "demand_id,location,item,quantity,priority,latitude,longitude\n",
