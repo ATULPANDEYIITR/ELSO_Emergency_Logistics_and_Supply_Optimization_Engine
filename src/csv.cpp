@@ -159,9 +159,10 @@ const std::string& cell(const std::vector<std::string>& row,
 Quantity parse_quantity(const std::string& value, const std::filesystem::path& path,
                         std::size_t line, const std::string& column) {
     try {
+        const std::string normalized = trim(value);
         std::size_t consumed = 0;
-        const long long parsed = std::stoll(value, &consumed);
-        if (consumed != value.size() || parsed <= 0 || parsed > kMaximumQuantity) {
+        const long long parsed = std::stoll(normalized, &consumed);
+        if (consumed != normalized.size() || parsed <= 0 || parsed > kMaximumQuantity) {
             throw std::invalid_argument("range");
         }
         return static_cast<Quantity>(parsed);
@@ -175,9 +176,10 @@ double parse_coordinate(const std::string& value, const std::filesystem::path& p
                         std::size_t line, const std::string& column, double minimum,
                         double maximum) {
     try {
+        const std::string normalized = trim(value);
         std::size_t consumed = 0;
-        const double parsed = std::stod(value, &consumed);
-        if (consumed != value.size() || !std::isfinite(parsed) || parsed < minimum ||
+        const double parsed = std::stod(normalized, &consumed);
+        if (consumed != normalized.size() || !std::isfinite(parsed) || parsed < minimum ||
             parsed > maximum) {
             throw std::invalid_argument("range");
         }
@@ -273,7 +275,7 @@ std::vector<Demand> load_demands(const std::filesystem::path& path) {
         demand.quantity = parse_quantity(cell(row, headers, "quantity", path, line),
                                          path, line, "quantity");
         try {
-            const std::string priority = cell(row, headers, "priority", path, line);
+            const std::string priority = trim(cell(row, headers, "priority", path, line));
             std::size_t consumed = 0;
             demand.priority = std::stoi(priority, &consumed);
             if (consumed != priority.size() || demand.priority < 1 || demand.priority > 5) {
