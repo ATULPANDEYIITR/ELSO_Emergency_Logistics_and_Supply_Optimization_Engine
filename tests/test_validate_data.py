@@ -64,6 +64,16 @@ class InputValidationTests(unittest.TestCase):
         errors, _ = validate_inputs(self.supplies, self.demands)
         self.assertTrue(any("missing required columns: priority" in error for error in errors))
 
+    def test_empty_header_name_is_rejected(self):
+        self.supplies.write_text(
+            "supply_id,location,item,quantity,latitude,longitude,\n"
+            "S1,Depot,water,25,28.6,77.2,\n",
+            encoding="utf-8",
+        )
+        errors, counts = validate_inputs(self.supplies, self.demands)
+        self.assertTrue(any("header names cannot be empty" in error for error in errors))
+        self.assertEqual(counts["supplies"], 0)
+
     def test_oversized_csv_is_rejected_before_reading(self):
         with self.supplies.open("wb") as handle:
             handle.truncate(64 * 1024 * 1024 + 1)
