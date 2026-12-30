@@ -133,13 +133,13 @@ void test_quoted_numeric_fields_ignore_surrounding_whitespace() {
         const auto demands_path = directory / "demands.csv";
         {
             std::ofstream file(supplies_path);
-            file << "supply_id,location,item,quantity,latitude,longitude\\n"
-                 << "S1,Depot,water,\\\" 3 \\",\\\" 28.6 \\",\\\" 77.2 \\"\\n";
+            file << "supply_id,location,item,quantity,latitude,longitude\n"
+                 << "S1,Depot,water,\" 3 \",\" 28.6 \",\" 77.2 \"\n";
         }
         {
             std::ofstream file(demands_path);
-            file << "demand_id,location,item,quantity,priority,latitude,longitude\\n"
-                 << "D1,Shelter,water,\\\" 2 \\",\\\" 5 \\",\\\" 28.7 \\",\\\" 77.3 \\"\\n";
+            file << "demand_id,location,item,quantity,priority,latitude,longitude\n"
+                 << "D1,Shelter,water,\" 2 \",\" 5 \",\" 28.7 \",\" 77.3 \"\n";
         }
         const auto supplies = elso::load_supplies(supplies_path);
         const auto demands = elso::load_demands(demands_path);
