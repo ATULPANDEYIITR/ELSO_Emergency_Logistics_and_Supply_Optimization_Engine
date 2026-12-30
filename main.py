@@ -38,6 +38,8 @@ def _validate_rows(path: Path, kind: str) -> tuple[list[str], int]:
         with path.open("r", encoding="utf-8-sig", newline="") as handle:
             reader = csv.DictReader(handle, strict=True)
             headers = reader.fieldnames or []
+            if any(not header for header in headers):
+                return [f"{path}: header names cannot be empty"], 0
             if len(headers) != len(set(headers)):
                 return [f"{path}: duplicate column names"], 0
             missing = sorted(required - set(headers))
