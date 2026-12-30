@@ -76,13 +76,13 @@ class InputValidationTests(unittest.TestCase):
 
     def test_quoted_numeric_fields_allow_surrounding_whitespace(self):
         self.supplies.write_text(
-            "supply_id,location,item,quantity,latitude,longitude\\n"
-            "S1,Depot,water,\\" 25 \\",\\" 28.6 \\",\\" 77.2 \\"\\n",
+            "supply_id,location,item,quantity,latitude,longitude\n"
+            "S1,Depot,water,\" 25 \",\" 28.6 \",\" 77.2 \"\n",
             encoding="utf-8",
         )
         self.demands.write_text(
-            "demand_id,location,item,quantity,priority,latitude,longitude\\n"
-            "D1,Shelter,water,\\" 20 \\",\\" 5 \\",\\" 28.7 \\",\\" 77.3 \\"\\n",
+            "demand_id,location,item,quantity,priority,latitude,longitude\n"
+            "D1,Shelter,water,\" 20 \",\" 5 \",\" 28.7 \",\" 77.3 \"\n",
             encoding="utf-8",
         )
         errors, counts = validate_inputs(self.supplies, self.demands)
