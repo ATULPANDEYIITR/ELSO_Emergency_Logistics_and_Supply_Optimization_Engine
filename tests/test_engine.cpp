@@ -125,6 +125,39 @@ void test_empty_inventory_is_valid_and_all_demand_is_reported_unmet() {
     require(result.total_unmet == 7, "all demand should be recorded as unmet");
 }
 
+void test_quoted_numeric_fields_ignore_surrounding_whitespace() {
+    const auto directory = temporary_directory();
+    std::filesystem::create_directories(directory);
+    try {
+        const auto supplies_path = directory / "supplies.csv";
+        const auto demands_path = directory / "demands.csv";
+        {
+            std::ofstream file(supplies_path);
+            file << "supply_id,location,item,quantity,latitude,longitude\\n"
+                 << "S1,Depot,water,\\\" 3 \\",\\\" 28.6 \\",\\\" 77.2 \\"\\n";
+        }
+        {
+            std::ofstream file(demands_path);
+            file << "demand_id,location,item,quantity,priority,latitude,longitude\\n"
+                 << "D1,Shelter,water,\\\" 2 \\",\\\" 5 \\",\\\" 28.7 \\",\\\" 77.3 \\"\\n";
+        }
+        const auto supplies = elso::load_supplies(supplies_path);
+        const auto demands = elso::load_demands(demands_path);
+        require(supplies.size() == 1 && supplies[0].quantity == 3,
+                "quoted quantities should ignore surrounding whitespace");
+        require(supplies[0].latitude == 28.6 && supplies[0].longitude == 77.2,
+                "quoted supply coordinates should ignore surrounding whitespace");
+        require(demands.size() == 1 && demands[0].quantity == 2 && demands[0].priority == 5,
+                "quoted demand quantities and priorities should ignore surrounding whitespace");
+        require(demands[0].latitude == 28.7 && demands[0].longitude == 77.3,
+                "quoted demand coordinates should ignore surrounding whitespace");
+    } catch (...) {
+        std::filesystem::remove_all(directory);
+        throw;
+    }
+    std::filesystem::remove_all(directory);
+}
+
 void test_csv_quotes_and_output_files() {
     const auto directory = temporary_directory();
     std::filesystem::create_directories(directory);
@@ -345,6 +378,7 @@ int main() {
         test_item_matching_is_case_insensitive_and_shortage_is_explicit();
         test_empty_inventory_is_valid_and_all_demand_is_reported_unmet();
         test_csv_quotes_and_output_files();
+        test_quoted_numeric_fields_ignore_surrounding_whitespace();
         test_invalid_coordinates_are_rejected();
         test_invalid_configuration_is_rejected();
         test_priority_penalty_can_make_a_remote_shipment_not_economical();
